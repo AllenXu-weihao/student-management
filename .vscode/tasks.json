@@ -2,14 +2,14 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "build student",
+            "label": "gcc build",
             "type": "shell",
-            "command": "C:/GCC-MINGW/mingw64/bin/gcc.exe",
+            "command": "gcc",
             "args": [
                 "-g",
-                "${file}",
+                "${workspaceFolder}\\student.c",
                 "-o",
-                "${fileDirname}\\${fileBasenameNoExtension}.exe",
+                "${workspaceFolder}\\student.exe",
                 "-Wall",
                 "-lm"
             ],

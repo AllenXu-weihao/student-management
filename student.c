@@ -2,6 +2,7 @@
 #include<stdio.h>        /* 包含输入/输出头文件 */
 #include<string.h>       /* 包含字符串处理头文件 */
 #include<stdlib.h>
+#include<windows.h>      /* Windows API，用于设置控制台编码 */
 #define MAXSIZE 100      /* 能够处理的学生总人数，可以随意修改 */
 
 typedef struct {         /* 用于存放生日信息的结构体 */
@@ -44,6 +45,7 @@ void ReOrEx();
 
 /* 主函数 */
 int main() {
+    SetConsoleOutputCP(65001);  /* 设置控制台输出编码为 UTF-8，解决中文乱码 */
     menu();
     return 0;
 }

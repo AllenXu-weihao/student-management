@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MinGW + VSCode C语言开发环境搭建完整记录</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            line-height: 1.8;
+            padding: 0;
+        }
+        .container { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+
+        h1 {
+            font-size: 2.2em;
+            color: #58a6ff;
+            text-align: center;
+            margin-bottom: 8px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #30363d;
+        }
+        .subtitle {
+            text-align: center;
+            color: #8b949e;
+            font-size: 1em;
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            color: #7ee787;
+            margin-top: 48px;
+            margin-bottom: 16px;
+            padding-left: 12px;
+            border-left: 4px solid #7ee787;
+        }
+
+        h3 {
+            font-size: 1.2em;
+            color: #d2a8ff;
+            margin-top: 32px;
+            margin-bottom: 12px;
+        }
+
+        p { margin-bottom: 12px; }
+
+        .card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+        }
+
+        .step-num {
+            display: inline-block;
+            width: 32px; height: 32px;
+            line-height: 32px;
+            text-align: center;
+            background: #1f6feb;
+            color: #fff;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-right: 8px;
+        }
+
+        code {
+            background: #1c2128;
+            color: #f0883e;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: "Cascadia Code", "Consolas", monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background: #1c2128;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 16px 20px;
+            overflow-x: auto;
+            margin: 12px 0;
+        }
+
+        pre code {
+            background: none;
+            color: #c9d1d9;
+            padding: 0;
+            font-size: 0.88em;
+            line-height: 1.6;
+        }
+
+        /* 语法高亮 */
+        .kw { color: #ff7b72; }    /* 关键字 */
+        .str { color: #a5d6ff; }   /* 字符串 */
+        .com { color: #8b949e; }   /* 注释 */
+        .num { color: #79c0ff; }   /* 数字 */
+        .fn { color: #d2a8ff; }    /* 函数名 */
+        .path { color: #7ee787; }  /* 路径 */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
+        th, td {
+            padding: 10px 16px;
+            text-align: left;
+            border: 1px solid #30363d;
+        }
+        th {
+            background: #21262d;
+            color: #58a6ff;
+            font-weight: 600;
+        }
+        tr:nth-child(even) { background: #161b22; }
+
+        .error-box {
+            background: #2d1b1b;
+            border: 1px solid #f85149;
+            border-left: 4px solid #f85149;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 16px 0;
+        }
+        .error-box .title {
+            color: #f85149;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .success-box {
+            background: #0d2818;
+            border: 1px solid #7ee787;
+            border-left: 4px solid #7ee787;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 16px 0;
+        }
+        .success-box .title {
+            color: #7ee787;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .tip-box {
+            background: #1a1a2e;
+            border: 1px solid #d2a8ff;
+            border-left: 4px solid #d2a8ff;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 16px 0;
+        }
+        .tip-box .title {
+            color: #d2a8ff;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .toc {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 20px 28px;
+            margin-bottom: 40px;
+        }
+        .toc ul { list-style: none; }
+        .toc li {
+            padding: 4px 0;
+            font-size: 1em;
+        }
+        .toc a {
+            color: #58a6ff;
+            text-decoration: none;
+        }
+        .toc a:hover { text-decoration: underline; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .badge-green { background: #1a4731; color: #7ee787; }
+        .badge-red { background: #4a1e1e; color: #f85149; }
+        .badge-blue { background: #0d2d5e; color: #58a6ff; }
+
+        .footer {
+            text-align: center;
+            color: #8b949e;
+            margin-top: 60px;
+            padding-top: 24px;
+            border-top: 1px solid #30363d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+<h1>MinGW-w64 + VSCode C语言开发环境搭建</h1>
+<p class="subtitle">从下载安装到调试跑通的完整记录 · 2026-06-20</p>
+
+<div class="toc">
+    <strong style="color:#58a6ff;">目录</strong>
+    <ul>
+        <li>1. <a href="#download">下载 MinGW-w64 GCC 编译器</a></li>
+        <li>2. <a href="#path">配置系统环境变量 PATH</a></li>
+        <li>3. <a href="#vscode">VSCode 扩展安装</a></li>
+        <li>4. <a href="#config">VSCode 配置文件（最终跑通版）</a></li>
+        <li>5. <a href="#errors">踩坑记录：出过的错误及解决方案</a></li>
+        <li>6. <a href="#encoding">中文乱码修复</a></li>
+        <li>7. <a href="#final">最终验证结果</a></li>
+        <li>8. <a href="#cheatsheet">速查表：关键路径与命令</a></li>
+    </ul>
+</div>
+
+<!-- ==================== 1. 下载 MinGW ==================== -->
+<h2 id="download">1. 下载 MinGW-w64 GCC 编译器</h2>
+
+<div class="card">
+<p><span class="step-num">1</span><strong>下载来源</strong>：MinGW-W64 x86_64 by Brecht Sanders</p>
+<p>从 GitHub Release 页面下载： <code>https://github.com/brechtsanders/winlibs_mingw/releases</code></p>
+<p>选择文件： <code>winlibs-x86_64-posix-seh-gcc-14.3.0-mingw-w64ucrt-XX.X-release.7z</code></p>
+
+<h3>关键选项说明</h3>
+<table>
+<tr><th>选项</th><th>选择</th><th>说明</th></tr>
+<tr><td>架构</td><td>x86_64</td><td>64 位系统选这个</td></tr>
+<tr><td>线程模型</td><td>posix</td><td>支持 C++11 多线程</td></tr>
+<tr><td>异常处理</td><td>seh</td><td>64 位首选，性能优于 SJLJ/DWARF</td></tr>
+<tr><td>运行时</td><td>ucrt</td><td>Universal C Runtime，Win10+ 推荐</td></tr>
+</table>
+</div>
+
+<div class="card">
+<p><span class="step-num">2</span><strong>解压位置</strong></p>
+<p>解压到 <code>C:\GCC-MINGW\mingw64\</code>（注意：不是默认的 <code>C:\mingw64\</code>，多了一层 <code>GCC-MINGW</code> 文件夹）</p>
+<p>验证 gcc.exe 存在：<code>C:\GCC-MINGW\mingw64\bin\gcc.exe</code></p>
+
+<h3>目录结构</h3>
+<pre><code><span class="path">C:\GCC-MINGW\mingw64\</span>
+├── bin\
+│   ├── gcc.exe        <span class="com"># C 编译器</span>
+│   ├── g++.exe        <span class="com"># C++ 编译器</span>
+│   ├── gdb.exe        <span class="com"># 调试器</span>
+│   └── make.exe       <span class="com"># 构建工具</span>
+├── include\
+├── lib\
+└── share\</code></pre>
+</div>
+
+<!-- ==================== 2. PATH ==================== -->
+<h2 id="path">2. 配置系统环境变量 PATH</h2>
+
+<div class="card">
+<p><span class="step-num">1</span>按 <code>Win + S</code> 搜索"环境变量" → 点击"编辑系统环境变量"</p>
+<p><span class="step-num">2</span>点击"环境变量"按钮 → 在"系统变量"中找到 <code>Path</code> → 点击"编辑"</p>
+<p><span class="step-num">3</span>点击"新建" → 填入：<code>C:\GCC-MINGW\mingw64\bin</code></p>
+<p><span class="step-num">4</span>确定保存，<strong>重新打开终端</strong>使配置生效</p>
+
+<h3>验证</h3>
+<pre><code><span class="kw">$</span> gcc --version
+gcc.exe (x86_64-posix-seh-rev0, Built by MinGW-W64 project) 14.3.0
+<span class="com"># 看到 14.3.0 说明配置成功</span></code></pre>
+
+<div class="tip-box">
+<div class="title">⚠️ 注意事项</div>
+<p>实际解压路径是 <code>C:\GCC-MINGW\mingw64\bin</code>，不是教程常见的 <code>C:\mingw64\bin</code>。<strong>PATH 必须精确到 <code>bin</code> 目录</strong>，少一层或多一层都会找不到 gcc。</p>
+</div>
+</div>
+
+<!-- ==================== 3. VSCode 扩展 ==================== -->
+<h2 id="vscode">3. VSCode 扩展安装</h2>
+
+<div class="card">
+<p>在 VSCode 扩展市场搜索安装：</p>
+<table>
+<tr><th>扩展名</th><th>发布者</th><th>用途</th></tr>
+<tr><td><strong>C/C++ Extension Pack</strong></td><td>Microsoft</td><td>包含 C/C++ IntelliSense、调试、代码浏览</td></tr>
+</table>
+
+<div class="tip-box">
+<div class="title">🔍 搜索关键词</div>
+<p>搜索 <code>C/C++ Extension Pack</code>（注意是 Extension Pack，不是单独的 C/C++ 扩展）。发布者是 <strong>Microsoft</strong>，图标是蓝色的 C++ 标志，<strong>不是</strong>紫色的 Visual Studio 扩展。</p>
+</div>
+</div>
+
+<!-- ==================== 4. 配置文件 ==================== -->
+<h2 id="config">4. VSCode 配置文件（最终跑通版）</h2>
+
+<p>项目目录：<code>C:\Users\Xander\Desktop\student_management\</code></p>
+<p>配置文件存放在 <code>.vscode\</code> 文件夹下，共 3 个文件：</p>
+
+<h3>4.1 settings.json — IntelliSense 配置</h3>
+<div class="card">
+<pre><code>{
+    <span class="str">"C_Cpp.default.compilerPath"</span>: <span class="str">"C:/GCC-MINGW/mingw64/bin/gcc.exe"</span>,
+    <span class="str">"C_Cpp.default.cStandard"</span>: <span class="str">"c11"</span>,
+    <span class="str">"C_Cpp.default.intelliSenseMode"</span>: <span class="str">"gcc-x64"</span>,
+    <span class="str">"editor.formatOnSave"</span>: <span class="kw">true</span>,
+    <span class="str">"files.encoding"</span>: <span class="str">"utf8"</span>,
+    <span class="str">"C_Cpp.debug.spylogDisableFileLogging"</span>: <span class="kw">true</span>,
+    <span class="str">"cmake.debugConfig.spylogMode"</span>: <span class="str">"off"</span>
+}</code></pre>
+<p><strong>关键点</strong>：<code>compilerPath</code> 必须用正斜杠 <code>/</code>，路径精确到 <code>gcc.exe</code>。</p>
+</div>
+
+<h3>4.2 tasks.json — 编译任务</h3>
+<div class="card">
+<pre><code>{
+    <span class="str">"version"</span>: <span class="str">"2.0.0"</span>,
+    <span class="str">"tasks"</span>: [
+        {
+            <span class="str">"label"</span>: <span class="str">"gcc build"</span>,
+            <span class="str">"type"</span>: <span class="str">"shell"</span>,
+            <span class="str">"command"</span>: <span class="str">"gcc"</span>,
+            <span class="str">"args"</span>: [
+                <span class="str">"-g"</span>,                              <span class="com"># 生成调试信息</span>
+                <span class="str">"${workspaceFolder}\\student.c"</span>,  <span class="com"># 源文件</span>
+                <span class="str">"-o"</span>,                              <span class="com"># 输出</span>
+                <span class="str">"${workspaceFolder}\\student.exe"</span>, <span class="com"># 可执行文件</span>
+                <span class="str">"-Wall"</span>,                           <span class="com"># 开启所有警告</span>
+                <span class="str">"-lm"</span>                              <span class="com"># 链接数学库</span>
+            ],
+            <span class="str">"group"</span>: {
+                <span class="str">"kind"</span>: <span class="str">"build"</span>,
+                <span class="str">"isDefault"</span>: <span class="kw">true</span>
+            },
+            <span class="str">"presentation"</span>: {
+                <span class="str">"reveal"</span>: <span class="str">"always"</span>,
+                <span class="str">"panel"</span>: <span class="str">"shared"</span>
+            },
+            <span class="str">"problemMatcher"</span>: <span class="str">"$gcc"</span>
+        }
+    ]
+}</code></pre>
+<p><strong>关键点</strong>：用 <code>${workspaceFolder}</code> 绝对路径而非 <code>${file}</code>，避免 C/C++ 扩展注入 spylogger 参数。</p>
+</div>
+
+<h3>4.3 launch.json — 调试配置</h3>
+<div class="card">
+<pre><code>{
+    <span class="str">"version"</span>: <span class="str">"0.2.0"</span>,
+    <span class="str">"configurations"</span>: [
+        {
+            <span class="str">"name"</span>: <span class="str">"Run/Debug student"</span>,
+            <span class="str">"type"</span>: <span class="str">"cppdbg"</span>,
+            <span class="str">"request"</span>: <span class="str">"launch"</span>,
+            <span class="str">"program"</span>: <span class="str">"${workspaceFolder}\\student.exe"</span>,
+            <span class="str">"args"</span>: [],
+            <span class="str">"stopAtEntry"</span>: <span class="kw">false</span>,
+            <span class="str">"cwd"</span>: <span class="str">"${workspaceFolder}"</span>,
+            <span class="str">"environment"</span>: [],
+            <span class="str">"externalConsole"</span>: <span class="kw">true</span>,
+            <span class="str">"MIMode"</span>: <span class="str">"gdb"</span>,
+            <span class="str">"miDebuggerPath"</span>: <span class="str">"C:/GCC-MINGW/mingw64/bin/gdb.exe"</span>,
+            <span class="str">"setupCommands"</span>: [
+                {
+                    <span class="str">"description"</span>: <span class="str">"Enable pretty-printing for gdb"</span>,
+                    <span class="str">"text"</span>: <span class="str">"-enable-pretty-printing"</span>,
+                    <span class="str">"ignoreFailures"</span>: <span class="kw">true</span>
+                }
+            ],
+            <span class="str">"preLaunchTask"</span>: <span class="str">"gcc build"</span>
+        }
+    ]
+}</code></pre>
+<p><strong>关键点</strong>：<code>program</code> 用 <code>${workspaceFolder}</code> 绝对路径，<code>miDebuggerPath</code> 指向 gdb.exe。</p>
+</div>
+
+<!-- ==================== 5. 踩坑记录 ==================== -->
+<h2 id="errors">5. 踩坑记录：出过的错误及解决方案</h2>
+
+<div class="error-box">
+<div class="title">❌ 错误 1：全局变量 <code>index</code> 与 C 库内置函数冲突</div>
+<p><strong>报错信息</strong>：</p>
+<pre><code>warning: built-in function 'index' declared as non-function</code></pre>
+<p><strong>原因</strong>：C 标准库 <code>&lt;strings.h&gt;</code> 中已有 <code>index()</code> 函数，全局变量同名导致冲突。</p>
+<p><strong>解决方案</strong>：将全局变量 <code>index</code> 重命名为 <code>studCount</code>，使用 sed 批量替换：</p>
+<pre><code>sed -i <span class="str">'s/\bindex\b/studCount/g'</span> student.c</code></pre>
+<p><span class="badge badge-green">已修复</span></p>
+</div>
+
+<div class="error-box">
+<div class="title">❌ 错误 2：<code>deleteData()</code> 函数声明与定义返回类型不匹配</div>
+<p><strong>报错信息</strong>：</p>
+<pre><code>error: conflicting types for 'deleteData'; have 'int()'
+previous declaration with type 'void()'</code></pre>
+<p><strong>原因</strong>：函数声明写的是 <code>void deleteData()</code>，但定义写的是 <code>int deleteData()</code>。</p>
+<p><strong>解决方案</strong>：统一为 <code>int deleteData()</code>。</p>
+<p><span class="badge badge-green">已修复</span></p>
+</div>
+
+<div class="error-box">
+<div class="title">❌ 错误 3：F5 调试报错 "无法找到 cppdbg 调试器"</div>
+<p><strong>原因</strong>：未安装 C/C++ Extension Pack 扩展。</p>
+<p><strong>解决方案</strong>：在 VSCode 扩展市场搜索 <code>C/C++ Extension Pack</code>（Microsoft 出品）安装。</p>
+<p><span class="badge badge-green">已修复</span></p>
+</div>
+
+<div class="error-box">
+<div class="title">❌ 错误 4：spylogger 链接错误（最棘手的问题）</div>
+<p><strong>报错信息</strong>：</p>
+<pre><code>No such file or directory:
+C:/GCC-MINGW/mingw64/bin/../x86_64-w64-mingw32/.../app-debug-helper-#1-App
+collect2.exe: error: ld returned 1 exit status</code></pre>
+<p><strong>原因</strong>：C/C++ 扩展在执行 preLaunchTask 时，自动往 gcc 命令行注入了 <code>-extension-output-spylogger.app-debug-helper</code> 参数，MinGW-w64 环境下找不到这个文件，导致链接失败。</p>
+<p><strong>尝试过但无效的方案</strong>：</p>
+<ul style="margin-left:20px; margin-bottom:8px;">
+    <li><code>cmd /c</code> 调用 gcc — 扩展依然注入</li>
+    <li><code>suppressTaskName: true</code> — 无效</li>
+    <li>settings.json 关闭 spylog — 无效</li>
+    <li>preLaunchTask 设为空 — 调试器找不到程序</li>
+</ul>
+<p><strong>最终解决方案</strong>：将 tasks.json 和 launch.json 中所有路径从 <code>${file}</code> / <code>${fileDirname}</code> 改为 <code>${workspaceFolder}</code> 绝对路径。扩展不再注入 spylogger 参数。</p>
+<p><span class="badge badge-green">已修复</span></p>
+</div>
+
+<div class="error-box">
+<div class="title">❌ 错误 5：编译时 Permission denied</div>
+<p><strong>报错信息</strong>：</p>
+<pre><code>cannot open output file student.exe: Permission denied
+collect2.exe: error: ld returned 1 exit status</code></pre>
+<p><strong>原因</strong>：上一次 F5 调试启动的 student.exe 还在运行，文件被锁定。</p>
+<p><strong>解决方案</strong>：关闭调试控制台窗口后再重新编译。</p>
+<p><span class="badge badge-green">已修复</span></p>
+</div>
+
+<!-- ==================== 6. 中文乱码 ==================== -->
+<h2 id="encoding">6. 中文乱码修复</h2>
+
+<div class="error-box">
+<div class="title">❌ 问题：控制台中文显示为乱码</div>
+<p><strong>现象</strong>：F5 调试时菜单中文显示为 <code>鑷舰緹鐞</code> 之类的乱码。</p>
+<p><strong>原因</strong>：源文件 student.c 是 UTF-8 编码，但 Windows 中文控制台默认用 GBK（代码页 936），编码不匹配。</p>
+</div>
+
+<div class="success-box">
+<div class="title">✅ 解决方案：在 main() 开头设置控制台编码为 UTF-8</div>
+<p>在 student.c 中添加：</p>
+<pre><code><span class="com">#include &lt;windows.h&gt;  /* Windows API，用于设置控制台编码 */</span>
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="fn">SetConsoleOutputCP</span>(<span class="num">65001</span>);  <span class="com">/* 设置控制台输出编码为 UTF-8 */</span>
+    <span class="fn">menu</span>();
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+<p><strong>原理</strong>：<code>SetConsoleOutputCP(65001)</code> 将控制台输出代码页设为 UTF-8（CP 65001），与源文件编码一致。</p>
+<p><span class="badge badge-green">已修复</span></p>
+</div>
+
+<!-- ==================== 7. 最终验证 ==================== -->
+<h2 id="final">7. 最终验证结果</h2>
+
+<div class="success-box">
+<div class="title">✅ 全部跑通</div>
+<table>
+<tr><th>项目</th><th>结果</th></tr>
+<tr><td>GCC 版本</td><td>14.3.0 (MinGW-W64 by Brecht Sanders)</td></tr>
+<tr><td>GDB 版本</td><td>16.3 (x86_64-w64-mingw32)</td></tr>
+<tr><td>编译结果</td><td>0 error, 0 warning</td></tr>
+<tr><td>student.exe 大小</td><td>80 KB</td></tr>
+<tr><td>F5 调试</td><td>断点命中 main() 第47行，程序正常运行</td></tr>
+<tr><td>中文显示</td><td>菜单文字正常，无乱码</td></tr>
+<tr><td>外部控制台</td><td>正常弹出，交互输入正常</td></tr>
+</table>
+</div>
+
+<h3>调试输出（GDB 启动日志）</h3>
+<pre><code>=thread-group-added,id=<span class="str">"i1"</span>
+GNU gdb (GDB <span class="kw">for</span> MinGW-W64 x86_64, built by Brecht Sanders, r1) <span class="num">16.3</span>
+Warning: Debuggee TargetArchitecture not detected, assuming x86_64.
+=cmd-param-changed,param=<span class="str">"pagination"</span>,value=<span class="str">"off"</span>
+[New Thread <span class="num">9948</span>.0x9808]
+
+Thread <span class="num">1</span> hit Breakpoint <span class="num">1</span>, <span class="fn">main</span> () at student.c:<span class="num">47</span>
+<span class="num">47</span>	    <span class="fn">menu</span>();</code></pre>
+
+<!-- ==================== 8. 速查表 ==================== -->
+<h2 id="cheatsheet">8. 速查表：关键路径与命令</h2>
+
+<div class="card">
+<h3>关键路径</h3>
+<table>
+<tr><th>项目</th><th>路径</th></tr>
+<tr><td>GCC 安装目录</td><td><code>C:\GCC-MINGW\mingw64\</code></td></tr>
+<tr><td>gcc.exe</td><td><code>C:\GCC-MINGW\mingw64\bin\gcc.exe</code></td></tr>
+<tr><td>gdb.exe</td><td><code>C:\GCC-MINGW\mingw64\bin\gdb.exe</code></td></tr>
+<tr><td>PATH 环境变量</td><td><code>C:\GCC-MINGW\mingw64\bin</code></td></tr>
+<tr><td>项目目录</td><td><code>C:\Users\Xander\Desktop\student_management\</code></td></tr>
+</table>
+
+<h3>常用命令</h3>
+<table>
+<tr><th>操作</th><th>命令</th></tr>
+<tr><td>编译（命令行）</td><td><code>gcc -g student.c -o student.exe -Wall -lm</code></td></tr>
+<tr><td>编译（VSCode）</td><td><code>Ctrl+Shift+B</code> → 选择 "gcc build"</td></tr>
+<tr><td>调试（VSCode）</td><td><code>F5</code></td></tr>
+<tr><td>重载窗口</td><td><code>Ctrl+Shift+P</code> → "Reload Window"</td></tr>
+<tr><td>运行任务</td><td><code>Ctrl+Shift+P</code> → "Tasks: Run Task"</td></tr>
+</table>
+
+<h3>VSCode 配置文件清单</h3>
+<table>
+<tr><th>文件</th><th>作用</th></tr>
+<tr><td><code>.vscode/settings.json</code></td><td>IntelliSense 配置（编译器路径、C 标准）</td></tr>
+<tr><td><code>.vscode/tasks.json</code></td><td>编译任务定义（gcc 命令参数）</td></tr>
+<tr><td><code>.vscode/launch.json</code></td><td>调试配置（GDB 路径、程序路径）</td></tr>
+</table>
+</div>
+
+<div class="tip-box">
+<div class="title">💡 经验总结</div>
+<ol style="margin-left:20px;">
+<li><strong>路径用 <code>${workspaceFolder}</code> 不用 <code>${file}</code></strong>：C/C++ 扩展对 <code>${file}</code> 会注入 spylogger，换成 <code>${workspaceFolder}</code> 绝对路径可绕过。</li>
+<li><strong>全局变量别叫 <code>index</code></strong>：C 标准库有同名函数，会报 warning。</li>
+<li><strong>中文乱码用 <code>SetConsoleOutputCP(65001)</code></strong>：比改编译参数 <code>-fexec-charset</code> 更干净。</li>
+<li><strong>编译前先关旧进程</strong>：exe 被占用会 Permission denied。</li>
+<li><strong>改完配置要 Reload Window</strong>：VSCode 配置缓存严重，<code>Ctrl+Shift+P</code> → Reload Window。</li>
+</ol>
+</div>
+
+<div class="footer">
+    <p>学生信息管理系统 C 项目 · 环境搭建记录 · 2026-06-20</p>
+    <p>MinGW-w64 GCC 14.3.0 + GDB 16.3 + VSCode + C/C++ Extension Pack</p>
+</div>
+
+</div>
+</body>
+</html>
