@@ -1,0 +1,15 @@
+# 编译产物，不提交到 Git
+*.exe
+*.o
+*.out
+a.out
+
+# 数据文件（可选：如果不想提交测试数据）
+# *.txt
+
+# VSCode 本地调试配置
+.vscode/settings.json
+
+# Windows 系统文件
+Thumbs.db
+Desktop.ini

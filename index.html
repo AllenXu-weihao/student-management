@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学生信息管理系统 — C语言代码讲解</title>
+  <style>
+    /* ===== 全局重置 & 变量 ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent2: #3fb950;
+      --accent3: #d2a8ff;
+      --accent4: #ff7b72;
+      --accent5: #ffa657;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --keyword: #ff7b72;
+      --string: #a5d6ff;
+      --comment: #6e7681;
+      --number: #79c0ff;
+      --func: #d2a8ff;
+      --type: #ffa657;
+      --macro: #7ee787;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ===== 顶部导航 ===== */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,17,23,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      height: 56px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    nav .logo {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--accent);
+      margin-right: 16px;
+      white-space: nowrap;
+    }
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    nav a:hover { color: var(--text); background: var(--surface2); }
+
+    /* ===== 英雄区 ===== */
+    .hero {
+      background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1a1f2a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 64px 48px 48px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--text-muted); max-width: 640px; margin: 0 auto 24px; font-size: 16px; }
+    .badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid;
+    }
+    .badge.c    { color: var(--accent5); border-color: var(--accent5); background: rgba(255,166,87,.08); }
+    .badge.file { color: var(--accent2); border-color: var(--accent2); background: rgba(63,185,80,.08); }
+    .badge.lines{ color: var(--accent3); border-color: var(--accent3); background: rgba(210,168,255,.08); }
+
+    /* ===== 主体布局 ===== */
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      max-width: 1400px;
+      margin: 0 auto;
+      gap: 0;
+    }
+
+    /* ===== 侧边栏 ===== */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 56px);
+      overflow-y: auto;
+    }
+    .sidebar h3 {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-muted);
+      margin: 16px 0 6px 8px;
+    }
+    .sidebar h3:first-child { margin-top: 0; }
+    .sidebar ul { list-style: none; }
+    .sidebar li a {
+      display: block;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      transition: all .15s;
+    }
+    .sidebar li a:hover { color: var(--text); background: var(--surface2); }
+    .sidebar li a.active { color: var(--accent); background: rgba(88,166,255,.1); }
+
+    /* ===== 主内容 ===== */
+    main { padding: 32px 48px; min-width: 0; }
+
+    /* ===== Section ===== */
+    section { margin-bottom: 56px; }
+    section h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    section h2 .icon { font-size: 1.3rem; }
+    section h3 { font-size: 1.1rem; margin: 28px 0 12px; color: var(--accent3); }
+    section h4 { font-size: .95rem; margin: 20px 0 8px; color: var(--accent5); }
+    p { color: #c9d1d9; margin-bottom: 12px; }
+
+    /* ===== 代码块 ===== */
+    .code-wrap {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 16px 0;
+    }
+    .code-header {
+      background: var(--surface);
+      padding: 8px 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .code-header .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .code-header .dot.r { background: #ff5f57; }
+    .code-header .dot.y { background: #ffbd2e; }
+    .code-header .dot.g { background: #28ca41; }
+    .code-header span { color: var(--text-muted); margin-left: auto; font-family: monospace; }
+    pre {
+      padding: 20px;
+      overflow-x: auto;
+      font-family: 'Cascadia Code', 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.7;
+    }
+    /* ===== 语法高亮 ===== */
+    .kw  { color: var(--keyword); font-weight: 600; }
+    .str { color: var(--string); }
+    .cmt { color: var(--comment); font-style: italic; }
+    .num { color: var(--number); }
+    .fn  { color: var(--func); }
+    .tp  { color: var(--type); font-weight: 600; }
+    .mc  { color: var(--macro); }
+    .op  { color: #79c0ff; }
+
+    /* ===== 表格 ===== */
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+    th {
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    td {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    tr:hover td { background: rgba(88,166,255,.04); }
+    td code, th code {
+      background: var(--surface2);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    /* ===== 提示框 ===== */
+    .tip {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin: 16px 0;
+      border-left: 3px solid;
+    }
+    .tip.info   { background: rgba(88,166,255,.08);  border-color: var(--accent); }
+    .tip.warn   { background: rgba(255,166,87,.08);  border-color: var(--accent5); }
+    .tip.ok     { background: rgba(63,185,80,.08);   border-color: var(--accent2); }
+    .tip.danger { background: rgba(255,123,114,.08); border-color: var(--accent4); }
+    .tip .tip-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+    .tip p { margin: 0; font-size: 14px; }
+
+    /* ===== 流程图 ===== */
+    .flowchart {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 16px 0;
+    }
+    .flow-box {
+      padding: 10px 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      min-width: 180px;
+    }
+    .flow-box.start  { background: var(--accent2); color: #000; border-radius: 24px; }
+    .flow-box.end    { background: var(--accent4); color: #fff; border-radius: 24px; }
+    .flow-box.proc   { background: var(--surface2); border: 1.5px solid var(--border); color: var(--text); }
+    .flow-box.dec    {
+      background: var(--surface2);
+      border: 1.5px solid var(--accent5);
+      color: var(--accent5);
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      padding: 20px 40px;
+    }
+    .flow-arrow {
+      width: 2px;
+      height: 24px;
+      background: var(--border);
+      position: relative;
+    }
+    .flow-arrow::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: -5px;
+      border: 6px solid transparent;
+      border-top-color: var(--border);
+    }
+
+    /* ===== 函数卡片 ===== */
+    .func-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 16px 0; }
+    .func-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      transition: border-color .2s, transform .2s;
+    }
+    .func-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .func-card .fc-name { font-family: Consolas, monospace; color: var(--func); font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+    .func-card .fc-sig  { font-family: Consolas, monospace; color: var(--text-muted); font-size: 11px; margin-bottom: 8px; word-break: break-all; }
+    .func-card .fc-desc { color: #c9d1d9; font-size: 13px; }
+
+    /* ===== 语法条目 ===== */
+    .syntax-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+    .syntax-title {
+      background: var(--surface);
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .syntax-body { padding: 18px; }
+    .syntax-body p { margin-bottom: 10px; font-size: 14px; }
+
+    /* ===== 对比表 ===== */
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .compare-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .compare-box .cb-title {
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+    .compare-box .cb-title.good { color: var(--accent2); }
+    .compare-box .cb-title.bad  { color: var(--accent4); }
+    .compare-box pre { padding: 14px; font-size: 12.5px; }
+
+    /* ===== 步骤 ===== */
+    .steps { counter-reset: step; }
+    .step {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      counter-increment: step;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #000;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-content { flex: 1; }
+    .step-content strong { color: var(--accent); display: block; margin-bottom: 4px; }
+
+    /* ===== 标签页 ===== */
+    .tabs { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 16px 0; }
+    .tab-bar { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .tab-btn {
+      padding: 10px 18px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all .15s;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-pane { display: none; padding: 20px; }
+    .tab-pane.active { display: block; }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      main { padding: 20px 20px; }
+      .hero { padding: 40px 20px 32px; }
+      .hero h1 { font-size: 1.6rem; }
+      .compare { grid-template-columns: 1fr; }
+    }
+
+    /* ===== 返回顶部 ===== */
+    .back-top {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      width: 44px;
+      height: 44px;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity .3s, transform .2s;
+      z-index: 200;
+    }
+    .back-top.visible { opacity: 1; }
+    .back-top:hover { transform: translateY(-3px); }
+
+    /* ===== 搜索高亮 ===== */
+    mark { background: rgba(255,166,87,.3); color: inherit; border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<nav>
+  <div class="logo">📚 学生管理系统</div>
+  <a href="#overview">概览</a>
+  <a href="#syntax">C语法</a>
+  <a href="#structs">数据结构</a>
+  <a href="#functions">函数讲解</a>
+  <a href="#algorithms">算法</a>
+  <a href="#env">环境配置</a>
+  <a href="#github">GitHub</a>
+</nav>
+
+<!-- ===== 英雄区 ===== -->
+<div class="hero">
+  <h1>学生信息管理系统 <span>C语言代码讲解</span></h1>
+  <p>涵盖结构体、文件IO、指针、字符串处理、冒泡排序等核心C语法知识点，配合完整项目代码逐行解析。</p>
+  <div class="badges">
+    <span class="badge c">C11 标准</span>
+    <span class="badge file">单文件 student.c</span>
+    <span class="badge lines">≈ 280 行代码</span>
+    <span class="badge c">CRUD + 排序 + 统计</span>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- ===== 侧边栏 ===== -->
+  <aside class="sidebar">
+    <h3>目录</h3>
+    <ul>
+      <li><a href="#overview">🗂️ 项目概览</a></li>
+      <li><a href="#syntax">⚙️ C语言语法</a></li>
+    </ul>
+    <h3>语法专题</h3>
+    <ul>
+      <li><a href="#syn-preproc">预处理指令</a></li>
+      <li><a href="#syn-typedef">typedef</a></li>
+      <li><a href="#syn-struct">struct 结构体</a></li>
+      <li><a href="#syn-pointer">指针与数组</a></li>
+      <li><a href="#syn-io">输入输出</a></li>
+      <li><a href="#syn-fileio">文件IO</a></li>
+      <li><a href="#syn-control">控制流</a></li>
+      <li><a href="#syn-string">字符串函数</a></li>
+      <li><a href="#syn-global">全局变量</a></li>
+    </ul>
+    <h3>代码结构</h3>
+    <ul>
+      <li><a href="#structs">数据结构设计</a></li>
+      <li><a href="#functions">函数逐一讲解</a></li>
+      <li><a href="#algorithms">排序与统计</a></li>
+    </ul>
+    <h3>实操</h3>
+    <ul>
+      <li><a href="#env">VSCode 环境配置</a></li>
+      <li><a href="#github">GitHub 推送</a></li>
+    </ul>
+  </aside>
+
+  <!-- ===== 主内容 ===== -->
+  <main>
+
+    <!-- 项目概览 -->
+    <section id="overview">
+      <h2><span class="icon">🗂️</span> 项目概览</h2>
+      <p>本系统实现了班级成绩的<strong>增删改查 + 文件持久化 + 排序统计</strong>，是典型的 C 语言综合训练项目。</p>
+
+      <div class="flowchart">
+        <div class="flow-box start">程序启动 main()</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box proc">显示菜单 menu()</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box proc">用户选择功能 0~9</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box proc">新建/打开/添加/修改/删除/排序/统计/显示</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box proc">操作后询问继续? ReOrEx()</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box end">选择退出 → exit(0)</div>
+      </div>
+
+      <h3>功能菜单总览</h3>
+      <table>
+        <tr><th>编号</th><th>功能</th><th>核心调用</th><th>说明</th></tr>
+        <tr><td>1</td><td>新建文件</td><td><code>strcpy(curFile, filename)</code></td><td>设置当前文件名，重置计数</td></tr>
+        <tr><td>2</td><td>打开文件</td><td><code>load(filename)</code></td><td>从磁盘读取学生数据</td></tr>
+        <tr><td>3</td><td>添加学生</td><td><code>append() → addData() → save()</code></td><td>录入信息并立即持久化</td></tr>
+        <tr><td>4</td><td>修改信息</td><td><code>modify() → modifyData() → save()</code></td><td>按学号查找后修改成绩</td></tr>
+        <tr><td>5</td><td>删除学生</td><td><code>deleteData()</code></td><td>数组前移覆盖删除</td></tr>
+        <tr><td>6</td><td>排序</td><td><code>bubble(4)</code></td><td>按总分冒泡排序（升序）</td></tr>
+        <tr><td>7</td><td>科目总分</td><td><code>getOneCourseSum(n)</code></td><td>累加某科所有学生成绩</td></tr>
+        <tr><td>8</td><td>科目平均</td><td><code>getOneCourseAverage(n)</code></td><td>总分/人数</td></tr>
+        <tr><td>9</td><td>显示全部</td><td>for 循环 + printf</td><td>表格化输出所有记录</td></tr>
+        <tr><td>0</td><td>退出</td><td>do-while 终止条件</td><td>结束程序</td></tr>
+      </table>
+    </section>
+
+    <!-- C语言语法 -->
+    <section id="syntax">
+      <h2><span class="icon">⚙️</span> C语言语法详解</h2>
+      <p>本节提炼程序中出现的所有核心 C 语法，每条配有出处代码和解释。</p>
+    </section>
+
+    <!-- 预处理指令 -->
+    <section id="syn-preproc">
+      <h2><span class="icon">🔧</span> 预处理指令</h2>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 #include — 头文件包含</div>
+        <div class="syntax-body">
+          <p>编译前由预处理器将指定头文件内容插入当前文件。</p>
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>student.c 第1~3行</span></div>
+            <pre><span class="mc">#include</span><span class="str">&lt;stdio.h&gt;</span>   <span class="cmt">/* printf scanf fopen fclose fprintf fscanf */</span>
+<span class="mc">#include</span><span class="str">&lt;string.h&gt;</span> <span class="cmt">/* strcpy strcmp strlen */</span>
+<span class="mc">#include</span><span class="str">&lt;stdlib.h&gt;</span> <span class="cmt">/* exit() malloc free */</span></pre>
+          </div>
+          <table>
+            <tr><th>头文件</th><th>提供的函数</th></tr>
+            <tr><td><code>stdio.h</code></td><td><code>printf</code>, <code>scanf</code>, <code>fopen</code>, <code>fclose</code>, <code>fprintf</code>, <code>fscanf</code>, <code>FILE</code> 类型</td></tr>
+            <tr><td><code>string.h</code></td><td><code>strcpy</code>, <code>strcmp</code>, <code>strlen</code>, <code>strcat</code></td></tr>
+            <tr><td><code>stdlib.h</code></td><td><code>exit()</code>, <code>malloc()</code>, <code>free()</code>, <code>atoi()</code></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 #define — 宏常量</div>
+        <div class="syntax-body">
+          <p>编译前将 <code>MAXSIZE</code> 文本替换为 <code>100</code>，<strong>没有类型、不占内存</strong>，仅文本替换。</p>
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>第4行</span></div>
+            <pre><span class="mc">#define</span> <span class="mc">MAXSIZE</span> <span class="num">100</span>   <span class="cmt">/* 宏定义：最多100个学生 */</span>
+
+<span class="cmt">/* 使用时直接写 MAXSIZE，编译后变成 100 */</span>
+Student stud[<span class="mc">MAXSIZE</span>];  <span class="cmt">/* → Student stud[100]; */</span></pre>
+          </div>
+          <div class="tip info">
+            <div class="tip-icon">💡</div>
+            <p>宏替换在编译期完成，修改 MAXSIZE 的值可以一键调整系统容量，无需逐行查找。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- typedef -->
+    <section id="syn-typedef">
+      <h2><span class="icon">🏷️</span> typedef — 类型别名</h2>
+      <div class="syntax-item">
+        <div class="syntax-title">📌 typedef 用法</div>
+        <div class="syntax-body">
+          <p><code>typedef</code> 给已有类型创建别名，让代码更简洁易读。</p>
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>语法格式</span></div>
+            <pre><span class="cmt">/* 格式：typedef 原类型 别名; */</span>
+
+<span class="kw">typedef</span> <span class="kw">unsigned</span> <span class="tp">int</span>  uint;   <span class="cmt">/* 内置类型别名 */</span>
+
+<span class="kw">typedef</span> <span class="kw">struct</span> {           <span class="cmt">/* 结构体 + typedef 一步到位 */</span>
+    <span class="tp">int</span> year;
+    <span class="tp">int</span> month;
+    <span class="tp">int</span> day;
+} Date;                   <span class="cmt">/* 之后用 Date 代替 struct {...} */</span>
+
+<span class="cmt">/* 区别：有无 typedef */</span>
+<span class="kw">struct</span> Stud s1;   <span class="cmt">/* 不用 typedef 必须写 struct */</span>
+Student s2;       <span class="cmt">/* typedef 后可直接用别名 */</span></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- struct -->
+    <section id="syn-struct">
+      <h2><span class="icon">🧱</span> struct 结构体</h2>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 结构体定义与嵌套</div>
+        <div class="syntax-body">
+          <p>结构体将多个不同类型的数据打包成一个整体。本程序中 <code>Student</code> 嵌套了 <code>Date</code>。</p>
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>student.c 数据结构部分</span></div>
+            <pre><span class="kw">typedef</span> <span class="kw">struct</span> {       <span class="cmt">/* Date 结构体：生日 */</span>
+    <span class="tp">int</span> year;
+    <span class="tp">int</span> month;
+    <span class="tp">int</span> day;
+} <span class="tp">Date</span>;
+
+<span class="kw">typedef</span> <span class="kw">struct</span> Stud {  <span class="cmt">/* Student 结构体：嵌套 Date */</span>
+    <span class="tp">char</span> num[<span class="num">12</span>];        <span class="cmt">/* 学号（字符串=字符数组） */</span>
+    <span class="tp">char</span> name[<span class="num">20</span>];       <span class="cmt">/* 姓名 */</span>
+    <span class="tp">char</span> sex[<span class="num">2</span>];         <span class="cmt">/* 性别 "M" 或 "F" */</span>
+    <span class="tp">Date</span> birthday;       <span class="cmt">/* 嵌套结构体 */</span>
+    <span class="tp">float</span> English;
+    <span class="tp">float</span> DataStructure;
+    <span class="tp">float</span> CPlusPlus;
+    <span class="tp">float</span> sum;
+    <span class="tp">float</span> average;
+} <span class="tp">Student</span>;</pre>
+          </div>
+          <h4>成员访问方式</h4>
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>访问示例</span></div>
+            <pre><span class="tp">Student</span> s;
+s.English <span class="op">=</span> <span class="num">89.5</span>;                 <span class="cmt">/* 直接访问成员 */</span>
+s.birthday.year <span class="op">=</span> <span class="num">2003</span>;            <span class="cmt">/* 嵌套访问 */</span>
+
+<span class="tp">Student</span> <span class="op">*</span>p <span class="op">=</span> <span class="op">&amp;</span>s;
+p<span class="op">-&gt;</span>English <span class="op">=</span> <span class="num">90.0</span>;                <span class="cmt">/* 指针用 -> 访问 */</span>
+
+stud[<span class="num">0</span>].birthday.month <span class="op">=</span> <span class="num">3</span>;      <span class="cmt">/* 数组+嵌套 */</span></pre>
+          </div>
+          <div class="tip warn">
+            <div class="tip-icon">⚠️</div>
+            <p><code>char sex[2]</code> 只有 1 个有效字符 + 1 个 '\0'，若性别用 "男"/"女"（UTF-8 各3字节）会溢出，建议改为 <code>char sex[8]</code>。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 结构体数组与赋值</div>
+        <div class="syntax-body">
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>结构体数组</span></div>
+            <pre><span class="tp">Student</span> stud[<span class="num">100</span>];   <span class="cmt">/* 全局数组，存100个学生 */</span>
+
+<span class="cmt">/* 结构体整体赋值（C允许！） */</span>
+<span class="tp">Student</span> temp <span class="op">=</span> stud[j];    <span class="cmt">/* 完整复制所有字段 */</span>
+stud[j] <span class="op">=</span> stud[j<span class="op">+</span><span class="num">1</span>];
+stud[j<span class="op">+</span><span class="num">1</span>] <span class="op">=</span> temp;</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 指针 -->
+    <section id="syn-pointer">
+      <h2><span class="icon">📍</span> 指针与数组</h2>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 指针基础</div>
+        <div class="syntax-body">
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>指针语法</span></div>
+            <pre><span class="tp">int</span> x <span class="op">=</span> <span class="num">10</span>;
+<span class="tp">int</span> <span class="op">*</span>p <span class="op">=</span> <span class="op">&amp;</span>x;   <span class="cmt">/* p 存放 x 的地址 */</span>
+<span class="op">*</span>p <span class="op">=</span> <span class="num">20</span>;        <span class="cmt">/* 解引用：通过 p 修改 x */</span>
+
+<span class="cmt">/* 函数参数传指针 = 可以修改外部变量 */</span>
+<span class="kw">void</span> <span class="fn">save</span>(<span class="tp">char</span> <span class="op">*</span>filename) {
+    <span class="cmt">/* filename 是指向字符串的指针 */</span>
+    FILE <span class="op">*</span>fp <span class="op">=</span> <span class="fn">fopen</span>(filename, <span class="str">"w"</span>);
+    <span class="cmt">/* fp 是指向 FILE 结构体的指针 */</span>
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 字符数组 vs 字符串</div>
+        <div class="syntax-body">
+          <p>C 语言没有 string 类型，字符串本质是<strong>以 '\0' 结尾的字符数组</strong>。</p>
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>字符串内存示意</span></div>
+            <pre><span class="tp">char</span> num[<span class="num">12</span>] <span class="op">=</span> <span class="str">"2023001"</span>;
+<span class="cmt">/* 内存: ['2','0','2','3','0','0','1','\0', ?, ?, ?, ?] */</span>
+<span class="cmt">/*        0    1    2    3    4    5    6    7  ...</span>
+<span class="cmt">           ↑ 有效内容                       ↑ 终止符 */</span>
+
+scanf(<span class="str">"%s"</span>, stud[index].num);  <span class="cmt">/* 读字符串：传数组名（即地址）*/</span>
+<span class="cmt">/* 等价于 &amp;stud[index].num[0]，不需要加 &amp; */</span></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 输入输出 -->
+    <section id="syn-io">
+      <h2><span class="icon">💬</span> 输入输出函数</h2>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 printf 格式化输出</div>
+        <div class="syntax-body">
+          <table>
+            <tr><th>格式符</th><th>含义</th><th>示例代码</th><th>输出</th></tr>
+            <tr><td><code>%d</code></td><td>整数</td><td><code>printf("%d", 42)</code></td><td>42</td></tr>
+            <tr><td><code>%f</code></td><td>浮点数</td><td><code>printf("%f", 3.14)</code></td><td>3.140000</td></tr>
+            <tr><td><code>%.2f</code></td><td>保留2位小数</td><td><code>printf("%.2f", 89.567)</code></td><td>89.57</td></tr>
+            <tr><td><code>%s</code></td><td>字符串</td><td><code>printf("%s", "hello")</code></td><td>hello</td></tr>
+            <tr><td><code>%c</code></td><td>单字符</td><td><code>printf("%c", 'A')</code></td><td>A</td></tr>
+            <tr><td><code>%-12s</code></td><td>左对齐，宽度12</td><td><code>printf("%-12s", "Li")</code></td><td>Li&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>
+          </table>
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>表格输出示例（来自程序第9功能）</span></div>
+            <pre>printf(<span class="str">"%-12s %-12s %-5s %-12s %-10s %-10s %-12s %-12s %-12s\n"</span>,
+       <span class="str">"Num"</span>, <span class="str">"Name"</span>, <span class="str">"Sex"</span>, <span class="str">"Birthday"</span>,
+       <span class="str">"English"</span>, <span class="str">"DataStructure"</span>, <span class="str">"CPlusPlus"</span>, <span class="str">"Sum"</span>, <span class="str">"Average"</span>);
+<span class="cmt">/* %-12s 表示左对齐、最小宽度12，让表格列对齐 */</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 scanf 格式化输入</div>
+        <div class="syntax-body">
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>scanf 关键规则</span></div>
+            <pre><span class="tp">int</span> x;
+scanf(<span class="str">"%d"</span>, <span class="op">&amp;</span>x);        <span class="cmt">/* 数值变量必须加 & 取地址 */</span>
+
+<span class="tp">char</span> name[<span class="num">20</span>];
+scanf(<span class="str">"%s"</span>, name);       <span class="cmt">/* 字符数组不加 &（数组名已是地址）*/</span>
+
+<span class="tp">char</span> ch;
+scanf(<span class="str">" %c"</span>, <span class="op">&amp;</span>ch);       <span class="cmt">/* 格式符前加空格，跳过换行符！*/</span>
+
+<span class="tp">int</span> y, m, d;
+scanf(<span class="str">"%d %d %d"</span>, <span class="op">&amp;</span>y, <span class="op">&amp;</span>m, <span class="op">&amp;</span>d);  <span class="cmt">/* 多个值，空格分隔输入 */</span></pre>
+          </div>
+          <div class="tip warn">
+            <div class="tip-icon">⚠️</div>
+            <p>读取字符前要用 <code>" %c"</code>（前有空格），否则会读入上一条输入残留的换行符 <code>\n</code>。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 文件IO -->
+    <section id="syn-fileio">
+      <h2><span class="icon">💾</span> 文件 I/O</h2>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 fopen / fclose / fprintf / fscanf</div>
+        <div class="syntax-body">
+          <table>
+            <tr><th>函数</th><th>用途</th><th>返回值</th></tr>
+            <tr><td><code>fopen(name, mode)</code></td><td>打开文件</td><td>FILE* 指针，失败返回 NULL</td></tr>
+            <tr><td><code>fclose(fp)</code></td><td>关闭文件（必须！）</td><td>0 成功，EOF 失败</td></tr>
+            <tr><td><code>fprintf(fp, fmt, ...)</code></td><td>格式化写入文件</td><td>写入字符数</td></tr>
+            <tr><td><code>fscanf(fp, fmt, ...)</code></td><td>格式化从文件读取</td><td>成功读取项数</td></tr>
+          </table>
+          <h4>文件打开模式</h4>
+          <table>
+            <tr><th>模式</th><th>含义</th></tr>
+            <tr><td><code>"r"</code></td><td>只读，文件必须存在</td></tr>
+            <tr><td><code>"w"</code></td><td>写入，创建或清空文件</td></tr>
+            <tr><td><code>"a"</code></td><td>追加，不清空原内容</td></tr>
+            <tr><td><code>"rb"</code>/<code>"wb"</code></td><td>二进制读/写</td></tr>
+          </table>
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>save() 函数</span></div>
+            <pre><span class="kw">void</span> <span class="fn">save</span>(<span class="tp">char</span> <span class="op">*</span>filename) {
+    FILE <span class="op">*</span>fp <span class="op">=</span> <span class="fn">fopen</span>(filename, <span class="str">"w"</span>);  <span class="cmt">/* 打开写模式 */</span>
+    <span class="kw">if</span> (fp <span class="op">==</span> NULL) {                   <span class="cmt">/* 必须检查是否打开成功 */</span>
+        <span class="fn">printf</span>(<span class="str">"无法打开文件!\n"</span>);
+        <span class="kw">return</span>;
+    }
+    <span class="fn">fprintf</span>(fp, <span class="str">"%d\n"</span>, index);          <span class="cmt">/* 第一行：记录数量 */</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op">&lt;</span> index; i<span class="op">++</span>) {
+        <span class="fn">fprintf</span>(fp, <span class="str">"%s %s %s %d %d %d %.2f %.2f %.2f %.2f %.2f\n"</span>,
+                stud[i].num, stud[i].name, stud[i].sex, ...);
+    }
+    <span class="fn">fclose</span>(fp);                          <span class="cmt">/* 关闭文件！防止数据丢失 */</span>
+    <span class="fn">printf</span>(<span class="str">"保存成功!\n"</span>);
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 控制流 -->
+    <section id="syn-control">
+      <h2><span class="icon">🔀</span> 控制流</h2>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 do-while 循环（菜单核心）</div>
+        <div class="syntax-body">
+          <p>先执行一次，再判断条件。菜单至少要显示一次，非常适合用 do-while。</p>
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>menu() 中的 do-while</span></div>
+            <pre><span class="kw">do</span> {
+    <span class="fn">printf</span>(<span class="str">"1. 新建文件\n ... \n请选择功能: "</span>);
+    <span class="fn">scanf</span>(<span class="str">"%d"</span>, <span class="op">&amp;</span>choice);
+    <span class="kw">switch</span> (choice) {
+        <span class="kw">case</span> <span class="num">1</span>: ...; <span class="kw">break</span>;
+        <span class="kw">case</span> <span class="num">0</span>: <span class="fn">printf</span>(<span class="str">"退出系统!\n"</span>); <span class="kw">break</span>;
+        <span class="kw">default</span>: <span class="fn">printf</span>(<span class="str">"无效选择!\n"</span>);
+    }
+} <span class="kw">while</span> (choice <span class="op">!=</span> <span class="num">0</span>);  <span class="cmt">/* 选0才退出循环 */</span></pre>
+          </div>
+          <div class="tip info">
+            <div class="tip-icon">💡</div>
+            <p><code>switch</code> 中每个 <code>case</code> 必须加 <code>break</code>，否则会"穿透"到下一个 case 继续执行（有时故意利用穿透，但此处不需要）。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 for 循环</div>
+        <div class="syntax-body">
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>for 循环格式</span></div>
+            <pre><span class="cmt">/* for (初始化; 条件; 步进) { 循环体 } */</span>
+<span class="kw">for</span> (<span class="tp">int</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op">&lt;</span> index; i<span class="op">++</span>) {
+    printf(<span class="str">"%s\n"</span>, stud[i].name);
+}
+
+<span class="cmt">/* 嵌套 for（冒泡排序的外外层和内层）*/</span>
+<span class="kw">for</span> (i <span class="op">=</span> index<span class="op">-</span><span class="num">1</span>; i <span class="op">&gt;=</span> <span class="num">1</span> <span class="op">&amp;&amp;</span> change; <span class="op">--</span>i) {
+    <span class="kw">for</span> (j <span class="op">=</span> <span class="num">0</span>; j <span class="op">&lt;</span> i; <span class="op">++</span>j) {
+        <span class="cmt">/* 比较并交换 */</span>
+    }
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 字符串函数 -->
+    <section id="syn-string">
+      <h2><span class="icon">🔤</span> 字符串处理函数</h2>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 string.h 常用函数</div>
+        <div class="syntax-body">
+          <table>
+            <tr><th>函数</th><th>功能</th><th>程序中的使用</th></tr>
+            <tr><td><code>strcpy(dst, src)</code></td><td>字符串复制</td><td><code>strcpy(curFile, filename)</code> 保存文件名</td></tr>
+            <tr><td><code>strcmp(s1, s2)</code></td><td>比较，相等返回0</td><td><code>!strcmp(curFile, "")</code> 判断未打开文件</td></tr>
+            <tr><td><code>strlen(s)</code></td><td>返回字符串长度（不含\0）</td><td>本程序未直接用，但常用</td></tr>
+          </table>
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>典型用法</span></div>
+            <pre><span class="cmt">/* strcmp 返回值：相等=0, s1&lt;s2=负数, s1&gt;s2=正数 */</span>
+<span class="kw">if</span> (<span class="op">!</span><span class="fn">strcmp</span>(curFile, <span class="str">""</span>)) {   <span class="cmt">/* ! 取反：== 0 则为空 */</span>
+    <span class="fn">printf</span>(<span class="str">"未打开文件!\n"</span>);
+}
+
+<span class="cmt">/* 查找学生时按学号比较 */</span>
+<span class="kw">if</span> (<span class="op">!</span><span class="fn">strcmp</span>(stud[i].num, num)) {
+    found <span class="op">=</span> <span class="num">1</span>;
+    <span class="kw">return</span> i;
+}</pre>
+          </div>
+          <div class="tip danger">
+            <div class="tip-icon">🚨</div>
+            <p>永远不要用 <code>==</code> 比较字符串！<code>"abc" == "abc"</code> 比较的是两个指针地址，结果未定义。必须用 <code>strcmp()</code>。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 全局变量 -->
+    <section id="syn-global">
+      <h2><span class="icon">🌐</span> 全局变量与作用域</h2>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 全局变量</div>
+        <div class="syntax-body">
+          <p>定义在所有函数外部，程序运行期间一直存在，所有函数都可以访问和修改。</p>
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>全局变量定义（文件顶部）</span></div>
+            <pre>Student stud[<span class="mc">MAXSIZE</span>];   <span class="cmt">/* 全局数组：所有函数共享 */</span>
+<span class="tp">int</span> index <span class="op">=</span> <span class="num">0</span>;           <span class="cmt">/* 全局计数器：当前学生数量 */</span>
+<span class="tp">char</span> curFile[<span class="num">100</span>] <span class="op">=</span> <span class="str">""</span>; <span class="cmt">/* 当前打开的文件名 */</span>
+<span class="tp">int</span> found <span class="op">=</span> <span class="num">0</span>;           <span class="cmt">/* 查找结果标志：1=找到，0=未找到 */</span></pre>
+          </div>
+          <div class="compare">
+            <div class="compare-box">
+              <div class="cb-title good">✅ 全局变量优点（本项目适用）</div>
+              <pre>/* 所有函数都能直接读写 stud[]
+   和 index，无需反复传参 */
+void addData() {
+    stud[index].English = 89;
+    index++;  /* 直接修改全局计数 */
+}</pre>
+            </div>
+            <div class="compare-box">
+              <div class="cb-title bad">❌ 大型项目的隐患</div>
+              <pre>/* 任意函数都能意外修改全局变量
+   导致 Bug 难以追踪 */
+void someFunc() {
+    index = 0;  /* 意外清零！数据消失 */
+}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 数据结构 -->
+    <section id="structs">
+      <h2><span class="icon">🧱</span> 数据结构设计</h2>
+      <p>整个系统的核心数据模型：</p>
+      <div class="code-wrap">
+        <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>内存布局示意</span></div>
+        <pre>stud[0]  → { num:"2023001", name:"张三", sex:"M",
+              birthday:{2003,5,12},
+              English:88, DataStructure:92, CPlusPlus:85,
+              sum:265, average:88.33 }
+stud[1]  → { ... }
+...
+stud[index-1] → { ... }
+stud[index]   → { 未初始化，待写入 }</pre>
+      </div>
+
+      <h3>字段大小分析</h3>
+      <table>
+        <tr><th>字段</th><th>类型</th><th>大小(bytes)</th><th>备注</th></tr>
+        <tr><td><code>num</code></td><td><code>char[12]</code></td><td>12</td><td>学号最长11位+\0</td></tr>
+        <tr><td><code>name</code></td><td><code>char[20]</code></td><td>20</td><td>中文姓名约6字=18字节(UTF-8)</td></tr>
+        <tr><td><code>sex</code></td><td><code>char[2]</code></td><td>2</td><td>只能存英文 M/F，存中文会溢出</td></tr>
+        <tr><td><code>birthday</code></td><td><code>Date</code></td><td>12</td><td>3个int各4字节</td></tr>
+        <tr><td><code>English/DataStructure/CPlusPlus</code></td><td><code>float</code></td><td>各4</td><td>单精度浮点</td></tr>
+        <tr><td><code>sum/average</code></td><td><code>float</code></td><td>各4</td><td>计算字段，可不存储</td></tr>
+        <tr><td colspan="2"><strong>单个 Student 总计</strong></td><td>≈72字节</td><td>含对齐填充</td></tr>
+      </table>
+    </section>
+
+    <!-- 函数讲解 -->
+    <section id="functions">
+      <h2><span class="icon">🔧</span> 函数逐一讲解</h2>
+      <div class="func-grid">
+        <div class="func-card">
+          <div class="fc-name">main()</div>
+          <div class="fc-sig">int main(void)</div>
+          <div class="fc-desc">程序入口，只调用 menu() 启动交互循环。</div>
+        </div>
+        <div class="func-card">
+          <div class="fc-name">menu()</div>
+          <div class="fc-sig">void menu(void)</div>
+          <div class="fc-desc">do-while + switch 实现主菜单，驱动所有功能分支。</div>
+        </div>
+        <div class="func-card">
+          <div class="fc-name">addData()</div>
+          <div class="fc-sig">void addData(void)</div>
+          <div class="fc-desc">从键盘读入一条学生信息，自动计算 sum 和 average，index++。</div>
+        </div>
+        <div class="func-card">
+          <div class="fc-name">save()</div>
+          <div class="fc-sig">void save(char *filename)</div>
+          <div class="fc-desc">将内存中的全部学生数据以文本格式写入指定文件。</div>
+        </div>
+        <div class="func-card">
+          <div class="fc-name">load()</div>
+          <div class="fc-sig">void load(char *filename)</div>
+          <div class="fc-desc">从文件读取数据填充 stud[] 数组，还原 index。</div>
+        </div>
+        <div class="func-card">
+          <div class="fc-name">append()</div>
+          <div class="fc-sig">void append(void)</div>
+          <div class="fc-desc">检查文件是否已打开，是则调用 addData() + save()。</div>
+        </div>
+        <div class="func-card">
+          <div class="fc-name">modifyData()</div>
+          <div class="fc-sig">void modifyData(void)</div>
+          <div class="fc-desc">按学号查找后只更新英语和C++成绩（含重算总分/均分）。</div>
+        </div>
+        <div class="func-card">
+          <div class="fc-name">searchNum()</div>
+          <div class="fc-sig">int searchNum(char *num)</div>
+          <div class="fc-desc">顺序遍历数组，找到后设置全局 found=1 并返回下标。</div>
+        </div>
+        <div class="func-card">
+          <div class="fc-name">deleteData()</div>
+          <div class="fc-sig">int deleteData(void)</div>
+          <div class="fc-desc">找到目标后，后续元素逐个前移覆盖，index--。</div>
+        </div>
+        <div class="func-card">
+          <div class="fc-name">bubble()</div>
+          <div class="fc-sig">void bubble(int N)</div>
+          <div class="fc-desc">优化冒泡排序（设 change 标志），按 sum 升序排列。</div>
+        </div>
+        <div class="func-card">
+          <div class="fc-name">getOneCourseSum()</div>
+          <div class="fc-sig">float getOneCourseSum(int n)</div>
+          <div class="fc-desc">switch 选课，累加所有学生该科成绩。</div>
+        </div>
+        <div class="func-card">
+          <div class="fc-name">getOneCourseAverage()</div>
+          <div class="fc-sig">float getOneCourseAverage(int n)</div>
+          <div class="fc-desc">调用 getOneCourseSum() 后除以 index。</div>
+        </div>
+        <div class="func-card">
+          <div class="fc-name">ReOrEx()</div>
+          <div class="fc-sig">void ReOrEx(void)</div>
+          <div class="fc-desc">询问是否继续，输入 n/N 则 exit(0) 退出程序。</div>
+        </div>
+      </div>
+
+      <h3>删除算法：数组前移</h3>
+      <div class="code-wrap">
+        <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>deleteData() 核心逻辑</span></div>
+        <pre><span class="cmt">/* 删除 location 位置的元素：后面的元素依次前移 */</span>
+<span class="kw">for</span> (i <span class="op">=</span> location; i <span class="op">&lt;</span> index <span class="op">-</span> <span class="num">1</span>; i<span class="op">++</span>) {
+    <span class="fn">strcpy</span>(stud[i].num,  stud[i<span class="op">+</span><span class="num">1</span>].num);
+    <span class="fn">strcpy</span>(stud[i].name, stud[i<span class="op">+</span><span class="num">1</span>].name);
+    stud[i].English <span class="op">=</span> stud[i<span class="op">+</span><span class="num">1</span>].English;
+    <span class="cmt">/* ... 所有字段逐一复制 */</span>
+}
+index<span class="op">--</span>;  <span class="cmt">/* 计数减1，原最后一条"消失" */</span>
+
+<span class="cmt">/* 更简洁的写法：直接结构体整体赋值 */</span>
+<span class="kw">for</span> (i <span class="op">=</span> location; i <span class="op">&lt;</span> index <span class="op">-</span> <span class="num">1</span>; i<span class="op">++</span>) {
+    stud[i] <span class="op">=</span> stud[i<span class="op">+</span><span class="num">1</span>];  <span class="cmt">/* C 允许结构体整体赋值 */</span>
+}
+index<span class="op">--</span>;</pre>
+      </div>
+    </section>
+
+    <!-- 算法 -->
+    <section id="algorithms">
+      <h2><span class="icon">📊</span> 排序算法：优化冒泡排序</h2>
+
+      <div class="syntax-item">
+        <div class="syntax-title">📌 优化冒泡排序（带 change 标志）</div>
+        <div class="syntax-body">
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>bubble() 完整代码分析</span></div>
+            <pre><span class="kw">void</span> <span class="fn">bubble</span>(<span class="tp">int</span> N) {         <span class="cmt">/* N 参数未实际使用 */</span>
+    <span class="tp">Student</span> temp;
+    <span class="tp">int</span> change <span class="op">=</span> <span class="num">1</span>;           <span class="cmt">/* 是否发生过交换的标志 */</span>
+    <span class="tp">int</span> i, j;
+
+    <span class="kw">for</span> (i <span class="op">=</span> index<span class="op">-</span><span class="num">1</span>; i <span class="op">&gt;=</span> <span class="num">1</span> <span class="op">&amp;&amp;</span> change; <span class="op">--</span>i) {
+        change <span class="op">=</span> <span class="num">0</span>;             <span class="cmt">/* 每趟开始假设不需要交换 */</span>
+        <span class="kw">for</span> (j <span class="op">=</span> <span class="num">0</span>; j <span class="op">&lt;</span> i; <span class="op">++</span>j) {
+            <span class="kw">if</span> (stud[j].sum <span class="op">&gt;</span> stud[j<span class="op">+</span><span class="num">1</span>].sum) {  <span class="cmt">/* 升序：大的往后 */</span>
+                temp <span class="op">=</span> stud[j];          <span class="cmt">/* 三步交换（用temp中转）*/</span>
+                stud[j] <span class="op">=</span> stud[j<span class="op">+</span><span class="num">1</span>];
+                stud[j<span class="op">+</span><span class="num">1</span>] <span class="op">=</span> temp;
+                change <span class="op">=</span> <span class="num">1</span>;            <span class="cmt">/* 发生了交换，标记 */</span>
+            }
+        }
+    }
+    <span class="cmt">/* 若某趟未发生交换 → 已有序 → 提前结束 */</span>
+}</pre>
+          </div>
+          <table>
+            <tr><th>版本</th><th>最差时间复杂度</th><th>已排序序列</th></tr>
+            <tr><td>普通冒泡</td><td>O(n²)</td><td>还是跑 n² 次</td></tr>
+            <tr><td>优化冒泡（本程序）</td><td>O(n²)</td><td>O(n) 一趟就结束</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 环境配置 -->
+    <section id="env">
+      <h2><span class="icon">🛠️</span> VSCode 环境配置指南</h2>
+
+      <div class="tip warn">
+        <div class="tip-icon">⚠️</div>
+        <p>本机尚未安装 GCC 编译器，需要先安装 MinGW-w64 才能在 VSCode 中编译运行 C 程序。</p>
+      </div>
+
+      <h3>第一步：安装 MinGW-w64（GCC编译器）</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>下载安装包</strong>
+            <p>访问 <code>https://winlibs.com</code> 或搜索 "mingw-w64 winlibs"，下载 GCC 13 Win64 的 zip 包（约100MB）。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>解压到固定路径</strong>
+            <p>解压到 <code>C:\mingw64\</code>（路径中不要有中文和空格）。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>添加到 PATH 环境变量</strong>
+            <p>Win键 → 搜索"环境变量" → 系统变量 Path → 新建 → 输入 <code>C:\mingw64\bin</code> → 确定。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>验证安装</strong>
+            <p>打开新的 CMD 窗口，输入：<code>gcc --version</code>，看到版本号即安装成功。</p>
+          </div>
+        </div>
+      </div>
+
+      <h3>第二步：安装 VSCode 扩展</h3>
+      <div class="code-wrap">
+        <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>需要安装的扩展</span></div>
+        <pre><span class="cmt"># 在 VSCode 扩展市场搜索并安装：</span>
+C/C++ Extension Pack   <span class="cmt"># Microsoft 官方C/C++扩展包</span>
+<span class="cmt"># 包含：语法高亮、智能补全、调试、代码格式化</span></pre>
+      </div>
+
+      <h3>第三步：编译并运行</h3>
+      <div class="tabs">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab(this, 'tab-terminal')">终端命令行</button>
+          <button class="tab-btn" onclick="switchTab(this, 'tab-vscode')">VSCode 任务</button>
+          <button class="tab-btn" onclick="switchTab(this, 'tab-f5')">F5 调试</button>
+        </div>
+        <div class="tab-pane active" id="tab-terminal">
+          <div class="code-wrap">
+            <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>在 student_management 目录下执行</span></div>
+            <pre><span class="cmt"># 编译</span>
+gcc -g student.c -o student.exe -Wall -lm
+
+<span class="cmt"># 运行</span>
+./student.exe
+
+<span class="cmt"># 一步编译并运行</span>
+gcc -g student.c -o student.exe && ./student.exe</pre>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-vscode">
+          <p>按 <strong>Ctrl+Shift+B</strong> 触发 build task（已配置好 .vscode/tasks.json），自动用 gcc 编译当前 .c 文件。</p>
+          <p>编译成功后在终端运行 <code>./student.exe</code> 即可。</p>
+        </div>
+        <div class="tab-pane" id="tab-f5">
+          <p>确保 GDB 已安装（mingw64 自带），按 <strong>F5</strong> 启动调试：</p>
+          <ul style="padding-left:20px; color:#c9d1d9; font-size:14px;">
+            <li>自动编译 → 弹出外部终端 → 开始运行</li>
+            <li>可在代码行号左侧点击设置断点</li>
+            <li>调试面板查看变量值、调用栈</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- GitHub -->
+    <section id="github">
+      <h2><span class="icon">🐙</span> GitHub 推送步骤</h2>
+
+      <div class="tip info">
+        <div class="tip-icon">ℹ️</div>
+        <p>需要你配合完成两步：①告诉我你的 GitHub 用户名/仓库名，②确认是否已安装 Git 和配置了 SSH/Token。</p>
+      </div>
+
+      <h3>完整推送流程</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>初始化 Git 仓库</strong>
+            <div class="code-wrap" style="margin-top:8px">
+              <pre>cd C:\Users\Xander\Desktop\student_management
+git init
+git add .
+git commit -m "feat: 学生信息管理系统初始提交"</pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>在 GitHub 新建仓库</strong>
+            <p>访问 <code>github.com/new</code>，创建名为 <code>student-management-c</code> 的仓库（不要初始化README）。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>关联并推送</strong>
+            <div class="code-wrap" style="margin-top:8px">
+              <pre>git remote add origin https://github.com/你的用户名/student-management-c.git
+git branch -M main
+git push -u origin main</pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>后续更新</strong>
+            <div class="code-wrap" style="margin-top:8px">
+              <pre>git add .
+git commit -m "fix: 修改某功能"
+git push</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3>项目文件结构</h3>
+      <div class="code-wrap">
+        <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>student_management/</span></div>
+        <pre>student_management/
+├── student.c          <span class="cmt"># 主程序源码</span>
+├── index.html         <span class="cmt"># 代码讲解页面（本文件）</span>
+├── README.md          <span class="cmt"># 项目说明</span>
+├── .gitignore         <span class="cmt"># 忽略编译产物</span>
+└── .vscode/
+    ├── tasks.json     <span class="cmt"># 编译任务</span>
+    ├── launch.json    <span class="cmt"># 调试配置</span>
+    └── settings.json  <span class="cmt"># 编辑器设置</span></pre>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- 返回顶部按钮 -->
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  // 标签页切换
+  function switchTab(btn, id) {
+    btn.closest('.tabs').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.closest('.tabs').querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(id).classList.add('active');
+  }
+
+  // 返回顶部按钮显示
+  const backTop = document.getElementById('backTop');
+  window.addEventListener('scroll', () => {
+    backTop.classList.toggle('visible', window.scrollY > 400);
+  });
+
+  // 侧边栏高亮当前节
+  const sections = document.querySelectorAll('section[id]');
+  const sideLinks = document.querySelectorAll('.sidebar a');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        sideLinks.forEach(a => a.classList.remove('active'));
+        const active = document.querySelector(`.sidebar a[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
