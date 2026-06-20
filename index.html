@@ -40,7 +40,7 @@
     nav {
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-studCount: 100;
       background: rgba(13,17,23,0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -407,7 +407,7 @@
       justify-content: center;
       opacity: 0;
       transition: opacity .3s, transform .2s;
-      z-index: 200;
+      z-studCount: 200;
     }
     .back-top.visible { opacity: 1; }
     .back-top:hover { transform: translateY(-3px); }
@@ -685,8 +685,8 @@ stud[j<span class="op">+</span><span class="num">1</span>] <span class="op">=</s
 <span class="cmt">/*        0    1    2    3    4    5    6    7  ...</span>
 <span class="cmt">           ↑ 有效内容                       ↑ 终止符 */</span>
 
-scanf(<span class="str">"%s"</span>, stud[index].num);  <span class="cmt">/* 读字符串：传数组名（即地址）*/</span>
-<span class="cmt">/* 等价于 &amp;stud[index].num[0]，不需要加 &amp; */</span></pre>
+scanf(<span class="str">"%s"</span>, stud[studCount].num);  <span class="cmt">/* 读字符串：传数组名（即地址）*/</span>
+<span class="cmt">/* 等价于 &amp;stud[studCount].num[0]，不需要加 &amp; */</span></pre>
           </div>
         </div>
       </div>
@@ -773,8 +773,8 @@ scanf(<span class="str">"%d %d %d"</span>, <span class="op">&amp;</span>y, <span
         <span class="fn">printf</span>(<span class="str">"无法打开文件!\n"</span>);
         <span class="kw">return</span>;
     }
-    <span class="fn">fprintf</span>(fp, <span class="str">"%d\n"</span>, index);          <span class="cmt">/* 第一行：记录数量 */</span>
-    <span class="kw">for</span> (<span class="tp">int</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op">&lt;</span> index; i<span class="op">++</span>) {
+    <span class="fn">fprintf</span>(fp, <span class="str">"%d\n"</span>, studCount);          <span class="cmt">/* 第一行：记录数量 */</span>
+    <span class="kw">for</span> (<span class="tp">int</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op">&lt;</span> studCount; i<span class="op">++</span>) {
         <span class="fn">fprintf</span>(fp, <span class="str">"%s %s %s %d %d %d %.2f %.2f %.2f %.2f %.2f\n"</span>,
                 stud[i].num, stud[i].name, stud[i].sex, ...);
     }
@@ -819,12 +819,12 @@ scanf(<span class="str">"%d %d %d"</span>, <span class="op">&amp;</span>y, <span
           <div class="code-wrap">
             <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>for 循环格式</span></div>
             <pre><span class="cmt">/* for (初始化; 条件; 步进) { 循环体 } */</span>
-<span class="kw">for</span> (<span class="tp">int</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op">&lt;</span> index; i<span class="op">++</span>) {
+<span class="kw">for</span> (<span class="tp">int</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op">&lt;</span> studCount; i<span class="op">++</span>) {
     printf(<span class="str">"%s\n"</span>, stud[i].name);
 }
 
 <span class="cmt">/* 嵌套 for（冒泡排序的外外层和内层）*/</span>
-<span class="kw">for</span> (i <span class="op">=</span> index<span class="op">-</span><span class="num">1</span>; i <span class="op">&gt;=</span> <span class="num">1</span> <span class="op">&amp;&amp;</span> change; <span class="op">--</span>i) {
+<span class="kw">for</span> (i <span class="op">=</span> studCount<span class="op">-</span><span class="num">1</span>; i <span class="op">&gt;=</span> <span class="num">1</span> <span class="op">&amp;&amp;</span> change; <span class="op">--</span>i) {
     <span class="kw">for</span> (j <span class="op">=</span> <span class="num">0</span>; j <span class="op">&lt;</span> i; <span class="op">++</span>j) {
         <span class="cmt">/* 比较并交换 */</span>
     }
@@ -879,7 +879,7 @@ scanf(<span class="str">"%d %d %d"</span>, <span class="op">&amp;</span>y, <span
           <div class="code-wrap">
             <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>全局变量定义（文件顶部）</span></div>
             <pre>Student stud[<span class="mc">MAXSIZE</span>];   <span class="cmt">/* 全局数组：所有函数共享 */</span>
-<span class="tp">int</span> index <span class="op">=</span> <span class="num">0</span>;           <span class="cmt">/* 全局计数器：当前学生数量 */</span>
+<span class="tp">int</span> studCount <span class="op">=</span> <span class="num">0</span>;           <span class="cmt">/* 全局计数器：当前学生数量 */</span>
 <span class="tp">char</span> curFile[<span class="num">100</span>] <span class="op">=</span> <span class="str">""</span>; <span class="cmt">/* 当前打开的文件名 */</span>
 <span class="tp">int</span> found <span class="op">=</span> <span class="num">0</span>;           <span class="cmt">/* 查找结果标志：1=找到，0=未找到 */</span></pre>
           </div>
@@ -887,10 +887,10 @@ scanf(<span class="str">"%d %d %d"</span>, <span class="op">&amp;</span>y, <span
             <div class="compare-box">
               <div class="cb-title good">✅ 全局变量优点（本项目适用）</div>
               <pre>/* 所有函数都能直接读写 stud[]
-   和 index，无需反复传参 */
+   和 studCount，无需反复传参 */
 void addData() {
-    stud[index].English = 89;
-    index++;  /* 直接修改全局计数 */
+    stud[studCount].English = 89;
+    studCount++;  /* 直接修改全局计数 */
 }</pre>
             </div>
             <div class="compare-box">
@@ -898,7 +898,7 @@ void addData() {
               <pre>/* 任意函数都能意外修改全局变量
    导致 Bug 难以追踪 */
 void someFunc() {
-    index = 0;  /* 意外清零！数据消失 */
+    studCount = 0;  /* 意外清零！数据消失 */
 }</pre>
             </div>
           </div>
@@ -918,8 +918,8 @@ void someFunc() {
               sum:265, average:88.33 }
 stud[1]  → { ... }
 ...
-stud[index-1] → { ... }
-stud[index]   → { 未初始化，待写入 }</pre>
+stud[studCount-1] → { ... }
+stud[studCount]   → { 未初始化，待写入 }</pre>
       </div>
 
       <h3>字段大小分析</h3>
@@ -952,7 +952,7 @@ stud[index]   → { 未初始化，待写入 }</pre>
         <div class="func-card">
           <div class="fc-name">addData()</div>
           <div class="fc-sig">void addData(void)</div>
-          <div class="fc-desc">从键盘读入一条学生信息，自动计算 sum 和 average，index++。</div>
+          <div class="fc-desc">从键盘读入一条学生信息，自动计算 sum 和 average，studCount++。</div>
         </div>
         <div class="func-card">
           <div class="fc-name">save()</div>
@@ -962,7 +962,7 @@ stud[index]   → { 未初始化，待写入 }</pre>
         <div class="func-card">
           <div class="fc-name">load()</div>
           <div class="fc-sig">void load(char *filename)</div>
-          <div class="fc-desc">从文件读取数据填充 stud[] 数组，还原 index。</div>
+          <div class="fc-desc">从文件读取数据填充 stud[] 数组，还原 studCount。</div>
         </div>
         <div class="func-card">
           <div class="fc-name">append()</div>
@@ -982,7 +982,7 @@ stud[index]   → { 未初始化，待写入 }</pre>
         <div class="func-card">
           <div class="fc-name">deleteData()</div>
           <div class="fc-sig">int deleteData(void)</div>
-          <div class="fc-desc">找到目标后，后续元素逐个前移覆盖，index--。</div>
+          <div class="fc-desc">找到目标后，后续元素逐个前移覆盖，studCount--。</div>
         </div>
         <div class="func-card">
           <div class="fc-name">bubble()</div>
@@ -997,7 +997,7 @@ stud[index]   → { 未初始化，待写入 }</pre>
         <div class="func-card">
           <div class="fc-name">getOneCourseAverage()</div>
           <div class="fc-sig">float getOneCourseAverage(int n)</div>
-          <div class="fc-desc">调用 getOneCourseSum() 后除以 index。</div>
+          <div class="fc-desc">调用 getOneCourseSum() 后除以 studCount。</div>
         </div>
         <div class="func-card">
           <div class="fc-name">ReOrEx()</div>
@@ -1010,19 +1010,19 @@ stud[index]   → { 未初始化，待写入 }</pre>
       <div class="code-wrap">
         <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>deleteData() 核心逻辑</span></div>
         <pre><span class="cmt">/* 删除 location 位置的元素：后面的元素依次前移 */</span>
-<span class="kw">for</span> (i <span class="op">=</span> location; i <span class="op">&lt;</span> index <span class="op">-</span> <span class="num">1</span>; i<span class="op">++</span>) {
+<span class="kw">for</span> (i <span class="op">=</span> location; i <span class="op">&lt;</span> studCount <span class="op">-</span> <span class="num">1</span>; i<span class="op">++</span>) {
     <span class="fn">strcpy</span>(stud[i].num,  stud[i<span class="op">+</span><span class="num">1</span>].num);
     <span class="fn">strcpy</span>(stud[i].name, stud[i<span class="op">+</span><span class="num">1</span>].name);
     stud[i].English <span class="op">=</span> stud[i<span class="op">+</span><span class="num">1</span>].English;
     <span class="cmt">/* ... 所有字段逐一复制 */</span>
 }
-index<span class="op">--</span>;  <span class="cmt">/* 计数减1，原最后一条"消失" */</span>
+studCount<span class="op">--</span>;  <span class="cmt">/* 计数减1，原最后一条"消失" */</span>
 
 <span class="cmt">/* 更简洁的写法：直接结构体整体赋值 */</span>
-<span class="kw">for</span> (i <span class="op">=</span> location; i <span class="op">&lt;</span> index <span class="op">-</span> <span class="num">1</span>; i<span class="op">++</span>) {
+<span class="kw">for</span> (i <span class="op">=</span> location; i <span class="op">&lt;</span> studCount <span class="op">-</span> <span class="num">1</span>; i<span class="op">++</span>) {
     stud[i] <span class="op">=</span> stud[i<span class="op">+</span><span class="num">1</span>];  <span class="cmt">/* C 允许结构体整体赋值 */</span>
 }
-index<span class="op">--</span>;</pre>
+studCount<span class="op">--</span>;</pre>
       </div>
     </section>
 
@@ -1040,7 +1040,7 @@ index<span class="op">--</span>;</pre>
     <span class="tp">int</span> change <span class="op">=</span> <span class="num">1</span>;           <span class="cmt">/* 是否发生过交换的标志 */</span>
     <span class="tp">int</span> i, j;
 
-    <span class="kw">for</span> (i <span class="op">=</span> index<span class="op">-</span><span class="num">1</span>; i <span class="op">&gt;=</span> <span class="num">1</span> <span class="op">&amp;&amp;</span> change; <span class="op">--</span>i) {
+    <span class="kw">for</span> (i <span class="op">=</span> studCount<span class="op">-</span><span class="num">1</span>; i <span class="op">&gt;=</span> <span class="num">1</span> <span class="op">&amp;&amp;</span> change; <span class="op">--</span>i) {
         change <span class="op">=</span> <span class="num">0</span>;             <span class="cmt">/* 每趟开始假设不需要交换 */</span>
         <span class="kw">for</span> (j <span class="op">=</span> <span class="num">0</span>; j <span class="op">&lt;</span> i; <span class="op">++</span>j) {
             <span class="kw">if</span> (stud[j].sum <span class="op">&gt;</span> stud[j<span class="op">+</span><span class="num">1</span>].sum) {  <span class="cmt">/* 升序：大的往后 */</span>
@@ -1206,7 +1206,7 @@ git push</pre>
         <div class="code-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>student_management/</span></div>
         <pre>student_management/
 ├── student.c          <span class="cmt"># 主程序源码</span>
-├── index.html         <span class="cmt"># 代码讲解页面（本文件）</span>
+├── studCount.html         <span class="cmt"># 代码讲解页面（本文件）</span>
 ├── README.md          <span class="cmt"># 项目说明</span>
 ├── .gitignore         <span class="cmt"># 忽略编译产物</span>
 └── .vscode/

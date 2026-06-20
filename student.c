@@ -23,7 +23,7 @@ typedef struct Stud {    /* 用于存放学生信息的结构体 */
 } Student;
 
 Student stud[MAXSIZE];   /* 学生数组 */
-int index = 0;           /* 当前学生数量 */
+int studCount = 0;           /* 当前学生数量 */
 char curFile[100] = "";  /* 当前文件名 */
 int found = 0;           /* 查找标志 */
 
@@ -36,7 +36,7 @@ void append();
 void modify();
 void modifyData();
 int searchNum(char *num);
-void deleteData();
+int deleteData();
 void bubble(int N);
 float getOneCourseSum(int n);
 float getOneCourseAverage(int n);
@@ -72,7 +72,7 @@ void menu() {
                 printf("请输入新文件名: ");
                 scanf("%s", filename);
                 strcpy(curFile, filename);
-                index = 0;
+                studCount = 0;
                 printf("新建文件成功!\n");
                 break;
             case 2:
@@ -112,7 +112,7 @@ void menu() {
                 printf("%-12s %-12s %-5s %-12s %-10s %-10s %-12s %-12s %-12s\n",
                        "Num", "Name", "Sex", "Birthday", "English", "DataStructure", "CPlusPlus", "Sum", "Average");
                 printf("-----------------------------------------------------------------\n");
-                for (int i = 0; i < index; i++) {
+                for (int i = 0; i < studCount; i++) {
                     printf("%-12s %-12s %-5s %d.%d.%d %-10.2f %-10.2f %-12.2f %-12.2f %-12.2f\n",
                            stud[i].num, stud[i].name, stud[i].sex,
                            stud[i].birthday.year, stud[i].birthday.month, stud[i].birthday.day,
@@ -132,22 +132,22 @@ void menu() {
 /* 添加学生数据 */
 void addData() {
     printf("请输入学号: ");
-    scanf("%s", stud[index].num);
+    scanf("%s", stud[studCount].num);
     printf("请输入姓名: ");
-    scanf("%s", stud[index].name);
+    scanf("%s", stud[studCount].name);
     printf("请输入性别(M/F): ");
-    scanf("%s", stud[index].sex);
+    scanf("%s", stud[studCount].sex);
     printf("请输入生日(年 月 日): ");
-    scanf("%d %d %d", &stud[index].birthday.year, &stud[index].birthday.month, &stud[index].birthday.day);
+    scanf("%d %d %d", &stud[studCount].birthday.year, &stud[studCount].birthday.month, &stud[studCount].birthday.day);
     printf("请输入英语成绩: ");
-    scanf("%f", &stud[index].English);
+    scanf("%f", &stud[studCount].English);
     printf("请输入数据结构成绩: ");
-    scanf("%f", &stud[index].DataStructure);
+    scanf("%f", &stud[studCount].DataStructure);
     printf("请输入C++成绩: ");
-    scanf("%f", &stud[index].CPlusPlus);
-    stud[index].sum = stud[index].English + stud[index].DataStructure + stud[index].CPlusPlus;
-    stud[index].average = stud[index].sum / 3;
-    index++;
+    scanf("%f", &stud[studCount].CPlusPlus);
+    stud[studCount].sum = stud[studCount].English + stud[studCount].DataStructure + stud[studCount].CPlusPlus;
+    stud[studCount].average = stud[studCount].sum / 3;
+    studCount++;
     printf("添加成功!\n");
 }
 
@@ -158,8 +158,8 @@ void save(char *filename) {
         printf("无法打开文件!\n");
         return;
     }
-    fprintf(fp, "%d\n", index);
-    for (int i = 0; i < index; i++) {
+    fprintf(fp, "%d\n", studCount);
+    for (int i = 0; i < studCount; i++) {
         fprintf(fp, "%s %s %s %d %d %d %.2f %.2f %.2f %.2f %.2f\n",
                 stud[i].num, stud[i].name, stud[i].sex,
                 stud[i].birthday.year, stud[i].birthday.month, stud[i].birthday.day,
@@ -177,8 +177,8 @@ void load(char *filename) {
         printf("无法打开文件!\n");
         return;
     }
-    fscanf(fp, "%d", &index);
-    for (int i = 0; i < index; i++) {
+    fscanf(fp, "%d", &studCount);
+    for (int i = 0; i < studCount; i++) {
         fscanf(fp, "%s %s %s %d %d %d %f %f %f %f %f",
                stud[i].num, stud[i].name, stud[i].sex,
                &stud[i].birthday.year, &stud[i].birthday.month, &stud[i].birthday.day,
@@ -187,7 +187,7 @@ void load(char *filename) {
     }
     fclose(fp);
     strcpy(curFile, filename);
-    printf("加载成功! 共%d条记录\n", index);
+    printf("加载成功! 共%d条记录\n", studCount);
 }
 
 /* 追加学生信息 */
@@ -234,7 +234,7 @@ void modifyData() {
 
 /* 按学号查找 */
 int searchNum(char *num) {
-    for (int i = 0; i < index; i++) {
+    for (int i = 0; i < studCount; i++) {
         if (!strcmp(stud[i].num, num)) {
             found = 1;
             return i;
@@ -254,7 +254,7 @@ int deleteData() {
     scanf("%s", num);
     location = searchNum(num);
     if (found) {
-        for (i = location; i < index - 1; i++) {
+        for (i = location; i < studCount - 1; i++) {
             strcpy(stud[i].num, stud[i + 1].num);
             strcpy(stud[i].name, stud[i + 1].name);
             strcpy(stud[i].sex, stud[i + 1].sex);
@@ -267,7 +267,7 @@ int deleteData() {
             stud[i].sum = stud[i + 1].sum;
             stud[i].average = stud[i + 1].average;
         }
-        index--;
+        studCount--;
         printf("删除成功!\n");
         return 1;
     }
@@ -280,7 +280,7 @@ void bubble(int N) {
     Student temp;
     int change = 1;
     int i, j;
-    for (i = index - 1; i >= 1 && change; --i) {
+    for (i = studCount - 1; i >= 1 && change; --i) {
         change = 0;
         for (j = 0; j < i; ++j) {
             if (stud[j].sum > stud[j + 1].sum) {
@@ -296,7 +296,7 @@ void bubble(int N) {
     printf("%-12s %-12s %-5s %-12s %-10s %-10s %-12s %-12s %-12s\n",
            "Num", "Name", "Sex", "Birthday", "English", "DataStructure", "CPlusPlus", "Sum", "Average");
     printf("-----------------------------------------------------------------\n");
-    for (i = 0; i < index; i++) {
+    for (i = 0; i < studCount; i++) {
         printf("%-12s %-12s %-5s %d.%d.%d %-10.2f %-10.2f %-12.2f %-12.2f %-12.2f\n",
                stud[i].num, stud[i].name, stud[i].sex,
                stud[i].birthday.year, stud[i].birthday.month, stud[i].birthday.day,
@@ -311,13 +311,13 @@ float getOneCourseSum(int n) {
     int i;
     switch (n) {
         case 1:
-            for (i = 0; i < index; i++) N += stud[i].English;
+            for (i = 0; i < studCount; i++) N += stud[i].English;
             break;
         case 2:
-            for (i = 0; i < index; i++) N += stud[i].DataStructure;
+            for (i = 0; i < studCount; i++) N += stud[i].DataStructure;
             break;
         case 3:
-            for (i = 0; i < index; i++) N += stud[i].CPlusPlus;
+            for (i = 0; i < studCount; i++) N += stud[i].CPlusPlus;
             break;
     }
     return N;
@@ -325,7 +325,7 @@ float getOneCourseSum(int n) {
 
 /* 统计某科平均成绩 */
 float getOneCourseAverage(int n) {
-    return getOneCourseSum(n) / index;
+    return getOneCourseSum(n) / studCount;
 }
 
 /* 返回或退出 */
